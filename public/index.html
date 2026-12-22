@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>골든 북 팩토리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#0e0c12;--panel:#171420;--panel2:#1f1a2b;--line:#332b47;--accent:#a06bff;--gold:#ffd24d;--green:#2ee56f;--red:#ff4757;--dim:#9d95ad}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:#ece8f2;font-family:'Galmuri11','Malgun Gothic',monospace;font-size:14px;line-height:1.65;image-rendering:pixelated}
+button{font-family:inherit;cursor:pointer}input,select,textarea{font-family:inherit}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#000;border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:50}
+.logo{color:var(--accent);font-size:17px}.logo .dia{color:var(--gold)}
+.enginebadge{font-size:11px;padding:3px 8px;border:2px solid var(--line);color:var(--dim);background:var(--panel)}
+.enginebadge.llm{border-color:var(--green);color:var(--green)}
+.topbtns{margin-left:auto;display:flex;gap:8px}
+.pixelbtn{background:var(--panel);color:#ece8f2;border:2px solid var(--line);border-bottom-width:4px;padding:6px 12px;font-size:13px}
+.pixelbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pixelbtn:active{border-bottom-width:2px;transform:translateY(2px)}
+.pixelbtn.primary{background:var(--accent);color:#fff;border-color:#6b3ac2}
+.pixelbtn.gold{background:var(--gold);color:#000;border-color:#b8930a}
+.pixelbtn.small{font-size:11px;padding:3px 8px}
+.pixelbtn:disabled{opacity:.4;cursor:not-allowed}
+.wizard{padding:12px 16px 40px;max-width:1100px;margin:0 auto}
+.navrow{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.costnote{font-size:11px;color:var(--dim);margin-left:auto;align-self:center}
+.status{font-size:12px;color:var(--accent);min-height:20px;margin-bottom:8px}
+.status.err{color:var(--red)}
+.dots::after{content:'';animation:dots 1.2s steps(4) infinite}
+@keyframes dots{25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.step{display:none}.step.on{display:block}
+.panel{background:var(--panel);border:2px solid var(--line);box-shadow:0 4px 0 #000;margin-bottom:14px}
+.ptitle{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;color:var(--gold);background:#000;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.ptitle .sub{color:var(--dim);font-size:11px}.ptitle .right{margin-left:auto;display:flex;gap:6px}
+.pbody{padding:12px}
+.formrow{margin-bottom:10px}
+.formrow label{display:block;font-size:12px;color:var(--dim);margin-bottom:3px}
+.formrow input,.formrow select,.formrow textarea{width:100%;padding:8px 10px;background:var(--panel2);border:2px solid var(--line);color:#ece8f2;font-size:13px}
+.formrow textarea{min-height:80px;line-height:1.7;resize:vertical}
+.formhint{font-size:11px;color:var(--dim);margin-top:3px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.chrow{background:var(--panel2);border:2px solid var(--line);padding:8px 10px;margin-bottom:8px}
+.chrow input{width:100%;background:#141020;border:1px solid var(--line);color:#ece8f2;padding:5px 8px;font-size:13px;margin-bottom:4px}
+.chrow .bl{font-size:11px;color:var(--dim)}
+.progressbar{height:20px;background:#000;border:2px solid var(--line);position:relative;margin-bottom:8px}
+.progressbar .fill{height:100%;background:var(--accent);transition:width .4s}
+.progressbar .plabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;text-shadow:1px 1px 0 #000}
+.chview{background:var(--panel2);border:2px solid var(--line);padding:10px;margin-bottom:8px;font-size:13px;max-height:220px;overflow-y:auto;white-space:pre-wrap;font-family:'Pretendard','Malgun Gothic',sans-serif;line-height:1.8}
+.chview h4{font-family:'Galmuri11',monospace;color:var(--gold);margin-bottom:6px}
+.rissue{border-left:3px solid;padding:5px 8px;margin:5px 0;background:var(--panel2);font-size:12px}
+.rissue.high{border-color:var(--red)}.rissue.mid{border-color:var(--gold)}
+.coverwrap{display:flex;gap:14px;flex-wrap:wrap}
+#coverCanvas{width:250px;height:400px;border:3px solid #000;box-shadow:4px 4px 0 #000;background:#222}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:40px 14px;overflow-y:auto}
+.modal.open{display:flex}
+.modalbox{background:var(--panel);border:3px solid var(--accent);width:100%;max-width:560px}
+.mhead{display:flex;align-items:center;padding:10px 14px;background:#000;color:var(--accent);font-size:15px}
+.mhead .x{margin-left:auto}.mbody{padding:14px}
+.bookrow{display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px dashed var(--line);font-size:12.5px}
+.bookrow .t{flex:1;cursor:pointer}.bookrow .t:hover{color:var(--accent)}
+.disclaimer{font-size:11px;color:var(--dim);text-align:center;padding:12px 16px 20px;line-height:1.6}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--line)}::-webkit-scrollbar-track{background:#000}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="dia">◆</span> GOLDEN BOOK FACTORY <span class="dia">◆</span></div>
+  <div id="engineBadge" class="enginebadge">확인 중…</div>
+  <div class="topbtns">
+    <button class="pixelbtn" id="btnBooks">📚 서재</button>
+    <button class="pixelbtn" id="btnSettings">⚙ 설정</button>
+  </div>
+</div>
+
+<div class="wizard">
+  <div class="navrow" id="stepNav"></div>
+  <div class="status" id="status"></div>
+
+  <!-- ① 기획 -->
+  <div class="step on" id="step1">
+    <div class="panel">
+      <div class="ptitle">① 기획 <span class="sub">무엇을, 누구에게 파는 책인가</span></div>
+      <div class="pbody">
+        <div class="formrow"><label>주제 (구체적일수록 좋습니다)</label>
+          <input id="inTopic" placeholder="예: 연금저축·IRP로 세액공제 최대로 받는 직장인 은퇴 준비 입문"></div>
+        <div class="grid2">
+          <div class="formrow"><label>타깃 독자</label><input id="inReader" placeholder="예: 재테크 처음 하는 30대 직장인"></div>
+          <div class="formrow"><label>챕터 수 (6~14)</label><input id="inChapters" type="number" value="8" min="6" max="14"></div>
+        </div>
+        <div class="grid2">
+          <div class="formrow"><label>톤</label>
+            <select id="inTone"><option>친절한 실용서</option><option>단호한 코치</option><option>차분한 해설서</option></select></div>
+          <div class="formrow"><label>추가 요청 (선택)</label><input id="inExtra" placeholder="예: 실행 체크리스트 위주로"></div>
+        </div>
+        <button class="pixelbtn primary" id="btnOutline">✨ 목차 설계 (30초~1분)</button>
+        <div class="formhint">⚠ 종목 추천·매수 타이밍·수익 보장류 주제는 자본시장법 위험이 있어 집필 엔진이 거르거나 완화합니다. 제도·방법론·기록 중심 주제가 안전하고, 실제로도 잘 팔립니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② 목차 -->
+  <div class="step" id="step2">
+    <div class="panel">
+      <div class="ptitle">② 목차 <span class="sub">제목·챕터를 직접 고쳐도 됩니다</span>
+        <div class="right"><button class="pixelbtn small primary" id="btnWrite">✍ 이 목차로 집필 시작</button></div>
+      </div>
+      <div class="pbody">
+        <div class="formrow"><label>책 제목</label><input id="bkTitle"></div>
+        <div class="formrow"><label>부제</label><input id="bkSubtitle"></div>
+        <div class="formrow"><label>이 책의 약속 (독자가 얻는 것)</label><input id="bkPromise"></div>
+        <div id="chList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ 집필 -->
+  <div class="step" id="step3">
+    <div class="panel">
+      <div class="ptitle">③ 집필 <span class="sub">챕터당 30초~1분씩 순서대로 씁니다. 창을 닫지 마세요.</span></div>
+      <div class="pbody">
+        <div class="progressbar"><div class="fill" id="pgFill" style="width:0%"></div><div class="plabel" id="pgLabel">대기 중</div></div>
+        <div id="chapterViews"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 검토·표지·내보내기 -->
+  <div class="step" id="step4">
+    <div class="panel">
+      <div class="ptitle">④ 법률 검토 <span class="sub">룰 기반 · 즉시</span>
+        <div class="right"><button class="pixelbtn small" id="btnLegal">🔎 전체 검토</button></div>
+      </div>
+      <div class="pbody" id="legalOut">집필이 끝나면 검토하세요.</div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">⑤ 표지 만들기 <span class="sub">1600×2560 PNG (리디·유페이퍼 규격 호환)</span></div>
+      <div class="pbody coverwrap">
+        <canvas id="coverCanvas"></canvas>
+        <div style="flex:1;min-width:260px">
+          <div class="formrow"><label>표지 스타일</label>
+            <select id="cvStyle"><option value="dark">딥 네이비+골드</option><option value="light">아이보리+블랙</option><option value="bold">레드 임팩트</option></select></div>
+          <div class="formrow"><label>표지 제목 (자동: 책 제목)</label><input id="cvTitle"></div>
+          <div class="formrow"><label>표지 부제</label><input id="cvSub"></div>
+          <div class="formrow"><label>저자명</label><input id="cvAuthor"></div>
+          <button class="pixelbtn gold" id="btnCoverPng" style="width:100%">⬇ 표지 PNG 저장</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">⑥ 내보내기 & 판매</div>
+      <div class="pbody">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="pixelbtn primary" id="btnEpub">⬇ EPUB 다운로드</button>
+          <button class="pixelbtn" id="btnHtml">⬇ 인쇄용 HTML (열어서 Ctrl+P → PDF 저장)</button>
+          <button class="pixelbtn gold" id="btnSaveBook">💾 서재에 저장</button>
+        </div>
+        <div class="formhint">
+          판매 경로 요약 — 자세한 절차는 docs/판매가이드.md<br>
+          · <b>크몽</b>: 전자책 카테고리에 PDF 등록(전문가 등록 → 서비스 등록). 수수료 구간별(대략 15~20%). 가격은 아래 ⑦ 판매 키트의 제안 참고<br>
+          · <b>유페이퍼</b>: EPUB 올리면 교보·예스24 등 서점 유통. ISBN 발급 지원<br>
+          · <b>리디/브런치북</b>: 작가 신청 후 등록<br>
+          ⚠ 판매 페이지 문구에 "수익 보장·○% 수익" 금지 — 표시광고법+자본시장법. 법률 검토(④) 통과 문구로만.
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">⑦ 판매 키트 <span class="sub">상세페이지 문안 + 가격 제안 + 맛보기</span>
+        <div class="right"><button class="pixelbtn small primary" id="btnKit">🧾 판매 키트 생성</button></div>
+      </div>
+      <div class="pbody">
+        <div id="kitOut" class="formhint">집필이 끝난 뒤 생성하세요. AI 키가 없으면 템플릿 문안으로 만들어집니다.</div>
+        <div id="kitBody" class="hidden">
+          <div class="formrow"><label>판매 제목</label><input id="ktTitle"></div>
+          <div class="formrow"><label>한 줄 카피</label><input id="ktCatch"></div>
+          <div class="formrow"><label>상세페이지 문안 (크몽 서비스 설명란에 붙여넣기)</label><textarea id="ktDetail" style="min-height:220px"></textarea></div>
+          <div class="formrow"><label>검색 키워드</label><input id="ktKeywords"></div>
+          <div class="formrow"><label>가격 제안 (분량 기반 자동 산정)</label><div id="ktPrice" style="font-size:12.5px;background:var(--panel2);border:2px solid var(--line);padding:8px 10px;line-height:1.7"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="pixelbtn gold" id="btnKitCopy">📋 상세페이지 복사</button>
+            <button class="pixelbtn" id="btnSample">⬇ 맛보기 EPUB (서문+1챕터+전체목차)</button>
+          </div>
+          <div class="formhint" style="margin-top:6px">맛보기는 블로그·스레드에 무료 배포해서 판매 페이지로 끌어오는 용도입니다. 상세페이지 등록 전에 ④ 법률 검토를 문안에도 한 번 돌려보세요.</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">⑧ 마케팅 부서 <span class="sub">스레드·블로그·인스타 홍보 문구 — 맛보기로 유입 만들기</span>
+        <div class="right"><button class="pixelbtn small primary" id="btnPromo">📣 홍보 문구 세트 생성</button></div>
+      </div>
+      <div class="pbody">
+        <div id="promoOut" class="formhint">목차가 있으면 생성됩니다. (스레드 3종 · 블로그 서두 · 인스타 카드 문구)</div>
+        <div id="promoBody" class="hidden">
+          <div class="formrow"><label>🧵 스레드 3종 (①티저 ②문제 공감 ③맛보기 배포) — 스냅 팩토리(8486)로 자동 게시 가능</label><textarea id="pmThreads" style="min-height:150px"></textarea></div>
+          <div class="formrow"><label>📝 블로그 홍보글 서두</label><textarea id="pmBlog" style="min-height:90px"></textarea></div>
+          <div class="formrow"><label>📸 인스타 카드 문구 + 캡션</label><textarea id="pmInsta" style="min-height:90px"></textarea></div>
+          <button class="pixelbtn gold" id="btnPromoCopy">📋 전체 복사</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">⑨ 판매 장부 <span class="sub">등록 상태 + 판매 기록 — 데이터가 가격 전략을 만듭니다</span></div>
+      <div class="pbody">
+        <div id="regRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+          <div><label style="font-size:11px;color:var(--dim)">플랫폼</label><br><select id="slPlatform" style="padding:6px;background:var(--panel2);border:2px solid var(--line);color:#ece8f2"></select></div>
+          <div><label style="font-size:11px;color:var(--dim)">판매 건수</label><br><input id="slQty" type="number" value="1" min="1" style="width:70px;padding:6px;background:var(--panel2);border:2px solid var(--line);color:#ece8f2"></div>
+          <div><label style="font-size:11px;color:var(--dim)">입금액(원)</label><br><input id="slAmount" type="number" min="0" placeholder="수수료 뗀 실입금" style="width:120px;padding:6px;background:var(--panel2);border:2px solid var(--line);color:#ece8f2"></div>
+          <button class="pixelbtn small primary" id="btnAddSale">+ 판매 기록</button>
+        </div>
+        <div id="salesTotals" style="font-size:13px;margin-bottom:6px"></div>
+        <div id="salesList" style="font-size:12px;max-height:200px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="phead">📄 디지털 템플릿 부서 <span class="enginebadge">인쇄형 PDF · 0원</span></div>
+      <div class="pbody" style="padding:12px">
+        <div class="formhint" style="margin-bottom:8px">전자책 외 <b>바로 파는 디지털 템플릿</b>(습관 트래커·주간 플래너·가계부·콘텐츠 기획표·독서 기록). 브라우저에서 열고 <b>Ctrl+P → PDF로 저장</b>하면 판매용 파일 완성. 크몽·텀블벅·스마트스토어에 단품 4,900원 / 5종 묶음 14,900원 권장.</div>
+        <div id="tplBtns" class="navrow"></div>
+        <div id="tplSales" style="font-size:12px;color:var(--dim);margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  fetch('/api/templates').then(r=>r.json()).then(j=>{
+    if(!j.ok) return;
+    document.getElementById('tplBtns').innerHTML = j.types.map(t=>`<button class="pixelbtn" data-t="${t.id}" title="${t.desc}">${t.label}</button>`).join('');
+    document.getElementById('tplBtns').querySelectorAll('button').forEach(b=>{
+      b.onclick=()=>{
+        window.open('/api/template/render?type='+b.dataset.t,'_blank');
+        fetch('/api/template/sales?type='+b.dataset.t).then(r=>r.json()).then(s=>{
+          document.getElementById('tplSales').innerHTML = `💡 <b>${s.title}</b><br>가격: ${s.priceKrw.toLocaleString()}원 · ${s.bundleHint}<br>판매처: ${s.channels.join(' / ')}<br><span style="color:#c8901f">${s.note}</span>`;
+        });
+      };
+    });
+  }).catch(()=>{});
+})();
+</script>
+
+<div class="modal" id="booksModal">
+  <div class="modalbox">
+    <div class="mhead">📚 서재 <button class="pixelbtn x" onclick="document.getElementById('booksModal').classList.remove('open')">✕ 닫기</button></div>
+    <div class="mbody" id="booksList">…</div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modalbox">
+    <div class="mhead">⚙ 설정 <button class="pixelbtn x" onclick="document.getElementById('settingsModal').classList.remove('open')">✕ 닫기</button></div>
+    <div class="mbody">
+      <div class="formrow"><label>Anthropic API 키</label><input id="setKey" type="password" placeholder="sk-ant-..."><div class="formhint" id="keyState"></div></div>
+      <div class="formrow"><label>AI 모델</label><select id="setModel"></select><div class="formhint">책 한 권(8챕터) 집필 비용: Opus 5 약 $2~4, Sonnet 5 약 $1~2 (화면에 실비용 표시)</div></div>
+      <div class="formrow"><label>저자명</label><input id="setAuthor"></div>
+      <div class="formrow"><label>💵 하루 AI 예산 (달러) — 초과하면 집필이 챕터 단위로 안전하게 멈춥니다</label>
+        <input id="setBudget" type="number" min="0.1" step="0.1">
+        <div class="formhint" id="spendState"></div></div>
+      <button class="pixelbtn primary" id="btnSaveSettings" style="width:100%">저장</button>
+      <div class="formhint" id="settingsMsg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  집필된 내용의 사실 확인·법적 검토·발행 책임은 이용자에게 있습니다. 법률 검토 기능은 자문이 아닙니다.<br>
+  세율·제도 수치는 초안에 연도 표기·확인 안내가 들어가지만, 판매 전 반드시 최신 기준으로 직접 확인하세요.
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
